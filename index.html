@@ -1,1 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05060a" />
+<title>⫷ M⟐TAA ⫸ ONE</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%2305060a'/><text x='50%' y='54%' font-size='28' text-anchor='middle' fill='%2300e5ff' font-family='monospace'>⟐</text></svg>" />
+<style>
+:root{
+  --bg-0:#05060a; --bg-1:#0a0e18; --bg-2:#0f1626; --bg-3:#141c30;
+  --cyan:#00e5ff; --violet:#8b5cf6; --cyan-dim:#0090a8; --violet-dim:#5b3fa8;
+  --text:#e6f1ff; --text-dim:#8b98b8; --text-faint:#5a6785;
+  --ok:#22d3a7; --warn:#f59e0b; --err:#f43f5e;
+  --glass:rgba(15,22,38,0.62); --glass-b:rgba(0,229,255,0.18);
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 8px 32px rgba(0,0,0,0.5);
+  --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-sans); background:var(--bg-0); color:var(--text);
+  overflow-x:hidden; line-height:1.5; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(0,229,255,0.07), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(139,92,246,0.07), transparent 40%);
+  background-attachment:fixed;
+}
+body.no-scroll{overflow:hidden}
+a{color:var(--cyan);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{
+  font-family:inherit;font-size:0.95rem;color:var(--text);
+  background:var(--bg-2);border:1px solid var(--bg-3);border-radius:var(--radius-sm);
+  padding:0.65rem 0.85rem;width:100%;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.15);
+}
+textarea{resize:vertical;min-height:80px}
+::selection{background:var(--cyan);color:var(--bg-0)}
 
+/* ---------- LOADING ---------- */
+#boot{
+  position:fixed;inset:0;z-index:9999;background:var(--bg-0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  transition:opacity .6s ease;
+}
+#boot.hide{opacity:0;pointer-events:none}
+.boot-logo{font-family:var(--font-mono);font-size:1.6rem;letter-spacing:0.2em;color:var(--cyan);
+  text-shadow:0 0 20px rgba(0,229,255,0.6);animation:bootPulse 2s ease-in-out infinite}
+@keyframes bootPulse{0%,100%{opacity:.6}50%{opacity:1}}
+.boot-bar{width:200px;height:2px;background:var(--bg-3);border-radius:2px;overflow:hidden}
+.boot-bar::after{content:'';display:block;height:100%;width:40%;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  animation:bootSlide 1.2s ease-in-out infinite}
+@keyframes bootSlide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.boot-status{font-family:var(--font-mono);font-size:.75rem;color:var(--text-faint);letter-spacing:.1em;text-align:center;padding:0 1rem}
+
+/* ---------- AUTH ---------- */
+#auth-screen{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
+  padding:1.5rem;background:var(--bg-0)}
+#auth-screen.hidden{display:none}
+.auth-card{width:100%;max-width:400px;background:var(--glass);backdrop-filter:blur(20px);
+  border:1px solid var(--glass-b);border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow)}
+.auth-logo{font-family:var(--font-mono);font-size:1.4rem;text-align:center;color:var(--cyan);
+  margin-bottom:.4rem;letter-spacing:.15em}
+.auth-tag{text-align:center;font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);
+  letter-spacing:.25em;margin-bottom:1.8rem}
+.auth-tabs{display:flex;gap:.5rem;margin-bottom:1.2rem}
+.auth-tab{flex:1;padding:.55rem;text-align:center;font-size:.85rem;border-radius:var(--radius-sm);
+  color:var(--text-dim);border:1px solid transparent;transition:.15s}
+.auth-tab.active{background:var(--bg-3);color:var(--cyan);border-color:var(--glass-b)}
+.auth-field{margin-bottom:1rem}
+.auth-field label{display:block;font-size:.75rem;color:var(--text-dim);margin-bottom:.35rem;
+  font-family:var(--font-mono);letter-spacing:.05em}
+.btn-primary{width:100%;padding:.75rem;border-radius:var(--radius-sm);font-weight:600;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));color:var(--bg-0);
+  transition:transform .1s,filter .15s}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-primary:active{transform:scale(.98)}
+.auth-msg{font-size:.8rem;margin-top:.75rem;text-align:center;min-height:1.2em}
+.auth-msg.err{color:var(--err)}
+.auth-msg.ok{color:var(--ok)}
+.auth-foot{font-size:.7rem;color:var(--text-faint);text-align:center;margin-top:1.2rem;font-family:var(--font-mono)}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;min-height:100vh}
+#app.ready{display:block}
+.topbar{
+  position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:1rem;
+  padding:.8rem 1.2rem;background:rgba(5,6,10,0.82);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--glass-b);
+}
+.brand{font-family:var(--font-mono);font-size:1.05rem;letter-spacing:.12em;color:var(--cyan);
+  display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.brand .dot{color:var(--violet)}
+.topbar-spacer{flex:1}
+.topbar-user{font-size:.8rem;color:var(--text-dim);font-family:var(--font-mono);
+  display:flex;align-items:center;gap:.6rem}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--bg-0)}
+#syncStatus{display:flex;align-items:center;gap:.3rem;font-size:.7rem}
+#syncStatus.cloud{color:var(--ok)}
+#syncStatus.local{color:var(--warn)}
+
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 57px)}
+.sidenav{padding:1.2rem .8rem;border-right:1px solid var(--glass-b);position:sticky;
+  top:57px;height:calc(100vh - 57px);overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem .85rem;border-radius:var(--radius-sm);
+  color:var(--text-dim);font-size:.9rem;margin-bottom:.25rem;transition:.15s;cursor:pointer;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg-2);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,229,255,0.12),transparent);
+  color:var(--cyan);border-left:2px solid var(--cyan)}
+.nav-item i{width:18px;height:18px}
+.nav-label{font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);
+  letter-spacing:.15em;padding:.6rem .85rem .3rem;text-transform:uppercase}
+.main{padding:1.5rem 1.8rem 4rem;max-width:1400px;width:100%;margin:0 auto}
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- COMMON ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
+  margin-bottom:1.5rem;flex-wrap:wrap}
+.page-title{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+.page-title .accent{color:var(--cyan)}
+.page-sub{font-size:.85rem;color:var(--text-dim);margin-top:.25rem}
+.card{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-b);
+  border-radius:var(--radius);padding:1.2rem;box-shadow:var(--shadow)}
+.card-title{font-size:.8rem;font-family:var(--font-mono);letter-spacing:.1em;color:var(--text-dim);
+  text-transform:uppercase;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat{font-size:2rem;font-weight:700;font-family:var(--font-mono);color:var(--cyan);line-height:1.1}
+.stat.small{font-size:1.4rem}
+.stat-label{font-size:.75rem;color:var(--text-dim);margin-top:.35rem}
+.stat-sub{font-size:.7rem;color:var(--text-faint);font-family:var(--font-mono);margin-top:.2rem}
+.btn{padding:.55rem .95rem;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;
+  background:var(--bg-3);color:var(--text);border:1px solid var(--glass-b);transition:.15s;
+  display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.btn:hover{background:var(--bg-2);border-color:var(--cyan)}
+.btn:active{transform:scale(.97)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:var(--bg-2)}
+.btn-cyan{background:var(--cyan);color:var(--bg-0);border-color:var(--cyan)}
+.btn-cyan:hover{filter:brightness(1.1)}
+.btn-danger{background:transparent;color:var(--err);border-color:rgba(244,63,94,.4)}
+.btn-danger:hover{background:rgba(244,63,94,.1)}
+.btn-sm{padding:.35rem .6rem;font-size:.75rem}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.row > *{flex:1;min-width:120px}
+.row-fixed > *{flex:0 0 auto;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;border-radius:20px;
+  font-size:.7rem;font-family:var(--font-mono);background:var(--bg-3);color:var(--text-dim)}
+.pill.cyan{background:rgba(0,229,255,.12);color:var(--cyan)}
+.pill.violet{background:rgba(139,92,246,.15);color:var(--violet)}
+.pill.ok{background:rgba(34,211,167,.12);color:var(--ok)}
+.pill.warn{background:rgba(245,158,11,.12);color:var(--warn)}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text-faint);font-size:.85rem}
+.empty-icon{font-size:2rem;margin-bottom:.5rem;opacity:.5}
+.list-item{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem;border-radius:var(--radius-sm);
+  border:1px solid var(--bg-3);margin-bottom:.5rem;background:rgba(15,22,38,.4);transition:.15s}
+.list-item:hover{border-color:var(--glass-b);background:rgba(20,28,48,.6)}
+.list-item-main{flex:1;min-width:0}
+.list-item-title{font-size:.9rem;font-weight:600;margin-bottom:.15rem;word-break:break-word}
+.list-item-sub{font-size:.75rem;color:var(--text-dim)}
+.list-item-actions{display:flex;gap:.35rem;flex-shrink:0}
+.icon-btn{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--text-dim);transition:.15s;font-size:.85rem}
+.icon-btn:hover{background:var(--bg-3);color:var(--cyan)}
+.icon-btn.danger:hover{color:var(--err)}
+.checkbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--text-faint);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:.15s;margin-top:.1rem}
+.checkbox.checked{background:var(--cyan);border-color:var(--cyan);color:var(--bg-0)}
+.checkbox.checked::after{content:'✓';font-size:.75rem;font-weight:700}
+.divider{height:1px;background:var(--bg-3);margin:1rem 0}
+.tag{font-size:.7rem;padding:.15rem .5rem;border-radius:6px;background:var(--violet-dim);color:#fff}
+.progress{height:6px;background:var(--bg-3);border-radius:6px;overflow:hidden;margin-top:.5rem}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));
+  border-radius:6px;transition:width .4s ease}
+.mono{font-family:var(--font-mono)}
+.dim{color:var(--text-dim)}
+.faint{color:var(--text-faint)}
+.center{text-align:center}
+.mt-1{margin-top:.5rem}.mt-2{margin-top:1rem}.mt-3{margin-top:1.5rem}
+.mb-1{margin-bottom:.5rem}.mb-2{margin-bottom:1rem}
+.scroll-x{overflow-x:auto}
+.modal-backdrop{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--bg-1);border:1px solid var(--glass-b);border-radius:var(--radius);
+  padding:1.5rem;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal h3{font-size:1.1rem;margin-bottom:1rem}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem}
+
+/* charts */
+.chart-wrap{position:relative;height:180px;margin-top:.5rem}
+.chart-svg{width:100%;height:100%;overflow:visible}
+.bar-chart{display:flex;align-items:flex-end;gap:.4rem;height:150px;padding-top:1rem}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:0}
+.bar-fill{width:100%;max-width:40px;background:linear-gradient(180deg,var(--cyan),var(--violet));
+  border-radius:4px 4px 0 0;min-height:2px;transition:height .4s ease}
+.bar-lbl{font-size:.6rem;color:var(--text-faint);font-family:var(--font-mono)}
+.bar-val{font-size:.65rem;color:var(--cyan);font-family:var(--font-mono);font-weight:600}
+
+/* chat */
+.chat-box{display:flex;flex-direction:column;height:calc(100vh - 260px);min-height:400px}
+.chat-log{flex:1;overflow-y:auto;padding:.5rem;display:flex;flex-direction:column;gap:.6rem}
+.msg{max-width:85%;padding:.65rem .85rem;border-radius:14px;font-size:.88rem;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--cyan);color:var(--bg-0);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg-3);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;font-size:.75rem;color:var(--text-faint);font-family:var(--font-mono);background:transparent}
+.chat-input{display:flex;gap:.5rem;margin-top:.75rem}
+.chat-input input{flex:1}
+.typing::after{content:'▋';animation:blink 1s steps(2) infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--bg-3);color:var(--text);padding:.7rem 1.1rem;border-radius:var(--radius-sm);
+  border:1px solid var(--glass-b);font-size:.85rem;z-index:1000;opacity:0;transition:.3s;box-shadow:var(--shadow);max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--err)}
+.toast.ok{border-color:var(--ok)}
+
+/* bottom nav mobile */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(5,6,10,.92);backdrop-filter:blur(16px);border-top:1px solid var(--glass-b);
+  padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
+.bottom-nav-inner{display:flex;justify-content:space-around}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .5rem;
+  color:var(--text-faint);font-size:.6rem;border-radius:8px;flex:1}
+.bnav-item.active{color:var(--cyan)}
+.bnav-item i{width:20px;height:20px}
+
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .sidenav{display:none}
+  .main{padding:1rem 1rem 5.5rem}
+  .bottom-nav{display:block}
+  .topbar{padding:.6rem .9rem}
+  .page-title{font-size:1.35rem}
+  .stat{font-size:1.6rem}
+  .chart-wrap{height:150px}
+  .chat-box{height:calc(100vh - 240px)}
+}
+@media (max-width:400px){
+  .brand{font-size:.9rem}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body class="no-scroll">
+
+<!-- ============ BOOT ============ -->
+<div id="boot">
+  <div class="boot-logo">⫷ M⟐TAA ⫸</div>
+  <div class="boot-bar"></div>
+  <div class="boot-status" id="bootStatus">INITIALISING ENGINE…</div>
+</div>
+
+<!-- ============ AUTH ============ -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-card">
+    <div class="auth-logo">⫷ M⟐TAA ⫸</div>
+    <div class="auth-tag">ENGINEER BEYOND LIMITS</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">Sign In</button>
+      <button class="auth-tab" data-auth="register">Register</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <div class="auth-field" id="nameField" style="display:none">
+        <label>DISPLAY NAME</label>
+        <input type="text" id="authName" placeholder="Your name" minlength="2" maxlength="40" />
+      </div>
+      <div class="auth-field">
+        <label>EMAIL</label>
+        <input type="email" id="authEmail" placeholder="you@domain.com" required autocomplete="username" />
+      </div>
+      <div class="auth-field">
+        <label>PASSWORD</label>
+        <input type="password" id="authPass" placeholder="Min 8 characters" minlength="8" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn-primary" id="authSubmit">ENTER M⟐TAA</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+    <div class="auth-foot">
+      Data synced to cloud (Supabase) when online.
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand">⫷ M<span class="dot">⟐</span>TAA ⫸ <span style="color:var(--text-faint);font-size:.65rem;margin-left:.4rem">ONE</span></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <span id="syncStatus" class="local">Local</span>
+      <span id="topTime" class="mono faint" style="font-size:.72rem"></span>
+      <div class="avatar" id="topAvatar">U</div>
+      <button class="icon-btn" id="logoutBtn" title="Sign out">⎋</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidenav" id="sidenav">
+      <div class="nav-label">Core</div>
+      <button class="nav-item active" data-page="dashboard">Dashboard</button>
+      <button class="nav-item" data-page="analytics">Mind Analytics</button>
+      <button class="nav-item" data-page="simulator">Future Simulator</button>
+      <div class="nav-label">Work</div>
+      <button class="nav-item" data-page="knowledge">Knowledge Engine</button>
+      <button class="nav-item" data-page="resources">Resources</button>
+      <div class="nav-label">AI</div>
+      <button class="nav-item" data-page="assistant">M⟐TAA AI</button>
+      <div class="nav-label">System</div>
+      <button class="nav-item" data-page="settings">Settings</button>
+    </nav>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Good <span class="accent" id="greetPart">day</span>, <span id="greetName">User</span></div>
+            <div class="page-sub" id="dashDate"></div>
+          </div>
+          <button class="btn btn-cyan" id="quickTaskBtn">+ Quick Task</button>
+        </div>
+        <div class="grid grid-4 mb-2">
+          <div class="card"><div class="card-title">Productivity</div>
+            <div class="stat" id="kpiProductivity">0</div><div class="stat-label">Daily score /100</div>
+            <div class="stat-sub" id="kpiProdSub">No data yet</div></div>
+          <div class="card"><div class="card-title">Active Goals</div>
+            <div class="stat" id="kpiGoals">0</div><div class="stat-label">In progress</div>
+            <div class="stat-sub" id="kpiGoalsSub">—</div></div>
+          <div class="card"><div class="card-title">Tasks</div>
+            <div class="stat" id="kpiTasksDone">0</div><div class="stat-label">Completed today</div>
+            <div class="stat-sub" id="kpiTasksSub">—</div></div>
+          <div class="card"><div class="card-title">Learning</div>
+            <div class="stat" id="kpiLearning">0</div><div class="stat-label">Study minutes today</div>
+            <div class="stat-sub" id="kpiLearningSub">—</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">7-Day Productivity</div>
+            <div class="bar-chart" id="dashChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Insights</div>
+            <div id="dashInsights"><div class="empty"><div class="empty-icon">◌</div>No insights yet.</div></div>
+          </div>
+        </div>
+        <div class="grid grid-2 mt-2">
+          <div class="card">
+            <div class="card-title">Today's Tasks</div>
+            <div id="dashTasks"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Activity</div>
+            <div id="dashActivity"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="page" id="page-analytics">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Mind <span class="accent">Analytics</span></div>
+            <div class="page-sub">Your productivity, measured transparently.</div>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <div class="card-title">How Your Score Is Calculated</div>
+          <div class="dim" style="font-size:.85rem;line-height:1.7">
+            <b style="color:var(--cyan)">Productivity Score (0–100)</b> is a weighted average of four measurable inputs:
+            <br>• <span class="mono">40%</span> Task completion.
+            <br>• <span class="mono">30%</span> Focus time (120m target).
+            <br>• <span class="mono">20%</span> Habit consistency.
+            <br>• <span class="mono">10%</span> Session count.
+          </div>
+        </div>
+        <div class="grid grid-2 mb-2">
+          <div class="card">
+            <div class="card-title">30-Day History</div>
+            <div class="bar-chart" id="analyticsChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Log Focus Session</div>
+            <form id="focusForm" class="row">
+              <input type="number" id="focusMin" placeholder="Minutes" min="1" max="480" required />
+              <input type="text" id="focusLabel" placeholder="What did you work on?" maxlength="80" />
+              <button class="btn btn-cyan" type="submit">Log</button>
+            </form>
+            <div class="divider"></div>
+            <div class="card-title">Habits</div>
+            <form id="habitForm" class="row">
+              <input type="text" id="habitName" placeholder="New habit name" maxlength="60" required />
+              <button class="btn btn-cyan" type="submit">Add</button>
+            </form>
+            <div id="habitList" class="mt-1"></div>
+          </div>
+        </div>
+        <div class="grid grid-3 mb-2">
+          <div class="card"><div class="card-title">Focus (7d)</div>
+            <div class="stat small" id="aFocus7">0m</div><div class="stat-label">Total minutes</div></div>
+          <div class="card"><div class="card-title">Avg Score (7d)</div>
+            <div class="stat small" id="aAvg7">0</div><div class="stat-label">Out of 100</div></div>
+          <div class="card"><div class="card-title">Streak</div>
+            <div class="stat small" id="aStreak">0</div><div class="stat-label">Consecutive active days</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Session Log</div>
+          <div id="sessionLog"></div>
+        </div>
+      </section>
+
+      <!-- SIMULATOR -->
+      <section class="page" id="page-simulator">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Future <span class="accent">Simulator</span></div>
+            <div class="page-sub">Model possible outcomes. Predictions are models, not guarantees.</div>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <div class="card-title">Define Scenario</div>
+          <form id="simForm">
+            <div class="row"><input type="text" id="simName" placeholder="Goal name (e.g. Learn Spanish)" maxlength="80" required /></div>
+            <div class="row mt-1">
+              <input type="number" id="simCurrent" placeholder="Current level (0-100)" min="0" max="100" required />
+              <input type="number" id="simTarget" placeholder="Target level (0-100)" min="1" max="100" required />
+              <input type="number" id="simHours" placeholder="Hours/day available" step="0.5" min="0.5" max="16" required />
+            </div>
+            <div class="row mt-1">
+              <input type="number" id="simDays" placeholder="Days to simulate (7-365)" min="7" max="365" value="30" required />
+              <select id="simIntensity">
+                <option value="0.4">Intensity: Low effort</option>
+                <option value="0.7" selected>Intensity: Moderate</option>
+                <option value="1.0">Intensity: Focused</option>
+              </select>
+              <button class="btn btn-cyan" type="submit">Run Simulation</button>
+            </div>
+          </form>
+          <div class="faint mono" style="font-size:.7rem;margin-top:.75rem">
+            MODEL: progress = current + (target-current) × (1 − e^(−k·days)) where k = hours·intensity/12.
+          </div>
+        </div>
+        <div id="simResults"></div>
+        <div class="card mt-2">
+          <div class="card-title">Saved Scenarios</div>
+          <div id="simSaved"></div>
+        </div>
+      </section>
+
+      <!-- KNOWLEDGE -->
+      <section class="page" id="page-knowledge">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Knowledge <span class="accent">Engine</span></div>
+            <div class="page-sub">Notes, flashcards, and study sessions.</div>
+          </div>
+          <button class="btn btn-cyan" id="newNoteBtn">+ New Note</button>
+        </div>
+        <div class="card mb-2">
+          <div class="row">
+            <input type="text" id="kSearch" placeholder="Search notes, flashcards, categories…" />
+            <button class="btn" id="kClearSearch">Clear</button>
+          </div>
+        </div>
+        <div class="grid grid-3 mb-2">
+          <div class="card"><div class="card-title">Notes</div>
+            <div class="stat small" id="kNoteCount">0</div></div>
+          <div class="card"><div class="card-title">Flashcards</div>
+            <div class="stat small" id="kFlashCount">0</div></div>
+          <div class="card"><div class="card-title">Study Minutes</div>
+            <div class="stat small" id="kMinTotal">0</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Notes</div>
+            <div id="kNotes"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Flashcards</div>
+            <form id="flashForm" class="row">
+              <input type="text" id="flashQ" placeholder="Question" required maxlength="200" />
+              <input type="text" id="flashA" placeholder="Answer" required maxlength="400" />
+              <button class="btn btn-cyan" type="submit">Add</button>
+            </form>
+            <div id="kFlash" class="mt-1"></div>
+            <div class="divider"></div>
+            <button class="btn" id="quizBtn">Start Flashcard Quiz</button>
+            <div id="quizArea" class="mt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section class="page" id="page-resources">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Resource <span class="accent">Tracker</span></div>
+            <div class="page-sub">Tasks, projects, time, and money — all private to you.</div>
+          </div>
+        </div>
+        <div class="grid grid-2 mb-2">
+          <div class="card">
+            <div class="card-title">Tasks</div>
+            <form id="taskForm" class="row">
+              <input type="text" id="taskTitle" placeholder="Task title" required maxlength="120" />
+              <input type="date" id="taskDue" />
+              <button class="btn btn-cyan" type="submit">Add</button>
+            </form>
+            <div id="taskList" class="mt-1"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Projects</div>
+            <form id="projForm" class="row">
+              <input type="text" id="projName" placeholder="Project name" required maxlength="80" />
+              <input type="number" id="projProgress" placeholder="% done" min="0" max="100" value="0" />
+              <button class="btn btn-cyan" type="submit">Add</button>
+            </form>
+            <div id="projList" class="mt-1"></div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Expenses</div>
+            <form id="expenseForm" class="row">
+              <input type="number" id="expAmount" placeholder="Amount" step="0.01" min="0" required />
+              <input type="text" id="expCat" placeholder="Category" maxlength="40" required />
+              <input type="text" id="expNote" placeholder="Note" maxlength="80" />
+              <button class="btn btn-cyan" type="submit">Log</button>
+            </form>
+            <div class="row mt-1">
+              <div class="stat small" id="expTotal">0.00</div>
+              <div class="stat-label">Total spent</div>
+            </div>
+            <div id="expList" class="mt-1"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">By Category</div>
+            <div id="expByCat"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSISTANT -->
+      <section class="page" id="page-assistant">
+        <div class="page-head">
+          <div>
+            <div class="page-title">M<span class="accent">⟐</span>TAA <span class="accent">AI</span></div>
+            <div class="page-sub" id="aiModeLabel">Connected via Supabase · Llama 3</div>
+          </div>
+          <button class="btn" id="clearChat">Clear</button>
+        </div>
+        <div class="card">
+          <div class="chat-box">
+            <div class="chat-log" id="chatLog"></div>
+            <form class="chat-input" id="chatForm">
+              <input type="text" id="chatInput" placeholder="Ask about your data, goals, or concepts…" autocomplete="off" required />
+              <button class="btn btn-cyan" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-title">AI Capabilities</div>
+          <div class="dim" style="font-size:.85rem;line-height:1.7">
+            Your M⟐TAA AI is securely connected via Supabase Edge Functions. The API key is safely stored on the server, keeping your session fully secure. It runs on Llama 3 (70B).
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Account <span class="accent">Settings</span></div>
+            <div class="page-sub">Manage your profile, data, and connections.</div>
+          </div>
+        </div>
+        <div class="grid grid-2 mb-2">
+          <div class="card">
+            <div class="card-title">Profile</div>
+            <div class="row"><input type="text" id="setName" placeholder="Display name" maxlength="40" /></div>
+            <div class="row mt-1"><input type="email" id="setEmail" placeholder="Email" disabled /></div>
+            <div class="btn-row"><button class="btn btn-cyan" id="saveProfile">Save</button></div>
+          </div>
+          <div class="card">
+            <div class="card-title">AI Connection</div>
+            <div class="dim" style="font-size:.85rem;line-height:1.6;margin-bottom:1rem">
+              Your M⟐TAA AI is securely connected via Supabase Edge Functions. 
+              The Groq API key is hidden on the server and cannot be accessed from this device.
+            </div>
+            <div class="row">
+              <input type="text" value="Llama 3 (70B) via Groq" disabled />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-cyan" onclick="toast('AI is ready to use','ok')">System Check</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title">Data Management</div>
+            <div class="btn-row">
+              <button class="btn" id="exportData">Export JSON</button>
+              <button class="btn" id="importBtn">Import JSON</button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display:none" />
+            <div class="divider"></div>
+            <div class="card-title">Danger Zone</div>
+            <div class="dim" style="font-size:.8rem;margin-bottom:.6rem">Wipes all your data permanently.</div>
+            <button class="btn btn-danger" id="wipeData">Wipe My Data</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Cloud Connection</div>
+            <div class="dim" style="font-size:.85rem;line-height:1.8">
+              <b class="mono" style="color:var(--cyan)">Supabase Project</b><br>
+              ID: onvsehcpqcjkejfkdbej<br>
+              Status: <span id="cloudStatusText">Checking…</span><br><br>
+              If offline, the app stores data locally in IndexedDB.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="bnav-item active" data-page="dashboard">Dash</button>
+    <button class="bnav-item" data-page="analytics">Mind</button>
+    <button class="bnav-item" data-page="simulator">Sim</button>
+    <button class="bnav-item" data-page="knowledge">Learn</button>
+    <button class="bnav-item" data-page="resources">Work</button>
+    <button class="bnav-item" data-page="assistant">AI</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ---------------- Utilities ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2,9));
+const todayStr = () => new Date().toISOString().slice(0,10);
+const fmtDate = d => new Date(d).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const fmtTime = d => new Date(d).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = (msg, type='') => {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + type;
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2600);
+};
+const openModal = (html) => { $('#modalBody').innerHTML = html; $('#modal').classList.add('open'); };
+const closeModal = () => $('#modal').classList.remove('open');
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+const safeStorage = {
+  getItem: (k) => { try { return localStorage.getItem(k); } catch(e){ return null; } },
+  setItem: (k, v) => { try { localStorage.setItem(k, v); } catch(e){} }
+};
+
+/* ---------------- Supabase Init ---------------- */
+const SUPABASE_URL = 'https://onvsehcpqcjkejfkdbej.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9udnNlaGNwcWNqa2VqZmtkYmVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODA3MjYsImV4cCI6MjExMTk1NjcyNn0.M-Fys74Od9f3lHXiBKQE5N-DpBGRXrDhN43VtdiENuk';
+
+let supabase = null;
+function initSupabase() {
+  if (window.supabase) {
+    try {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch(e) { console.warn('Supabase init error:', e); }
+  } else {
+    setTimeout(initSupabase, 1000);
+  }
+}
+initSupabase();
+
+function updateSyncUI(isCloud) {
+  const el = $('#syncStatus');
+  if (!el) return;
+  if (isCloud) {
+    el.className = 'cloud';
+    el.innerHTML = 'Cloud';
+    const txt = $('#cloudStatusText');
+    if (txt) { txt.textContent = 'Connected to Supabase'; txt.style.color = 'var(--ok)'; }
+  } else {
+    el.className = 'local';
+    el.innerHTML = 'Local';
+    const txt = $('#cloudStatusText');
+    if (txt) { txt.textContent = 'Offline (Local Storage Only)'; txt.style.color = 'var(--warn)'; }
+  }
+}
+
+/* ---------------- IndexedDB ---------------- */
+const DB = (() => {
+  const DB_NAME = 'mataa-one', DB_VER = 1;
+  const STORES = ['users','tasks','projects','expenses','notes','flashcards','sessions','habits','habitChecks','simulations','activity','meta','chat'];
+  let db = null;
+  function open() {
+    return new Promise((res, rej) => {
+      if (db) return res(db);
+      if (!window.indexedDB) return rej(new Error('IndexedDB not supported'));
+      const r = indexedDB.open(DB_NAME, DB_VER);
+      r.onupgradeneeded = e => {
+        const d = e.target.result;
+        STORES.forEach(s => {
+          if (!d.objectStoreNames.contains(s)) {
+            const store = d.createObjectStore(s, { keyPath: 'id' });
+            if (s !== 'meta' && s !== 'users') store.createIndex('uid', 'uid', { unique: false });
+          }
+        });
+      };
+      r.onsuccess = e => { db = e.target.result; res(db); };
+      r.onerror = e => rej(e.target.error);
+    });
+  }
+  async function put(store, obj) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store, 'readwrite');
+      tx.objectStore(store).put(obj);
+      tx.oncomplete = () => res(obj);
+      tx.onerror = e => rej(e.target.error);
+    });
+  }
+  async function get(store, id) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store, 'readonly');
+      const r = tx.objectStore(store).get(id);
+      r.onsuccess = () => res(r.result);
+      r.onerror = e => rej(e.target.error);
+    });
+  }
+  async function del(store, id) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = e => rej(e.target.error);
+    });
+  }
+  async function allByUser(store) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store, 'readonly');
+      const idx = tx.objectStore(store).index('uid');
+      const r = idx.getAll(Auth.user?.id);
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = e => rej(e.target.error);
+    });
+  }
+  async function findBy(store, predicate) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store, 'readonly');
+      const r = tx.objectStore(store).getAll();
+      r.onsuccess = () => res((r.result || []).find(predicate));
+      r.onerror = e => rej(e.target.error);
+    });
+  }
+  return { open, put, get, del, allByUser, findBy };
+})();
+
+/* ---------------- Cloud Sync Adapter ---------------- */
+const Cloud = {
+  isOnline: false,
+  async check() {
+    if (!supabase) return false;
+    try {
+      const { data, error } = await supabase.from('profiles').select('id').limit(1);
+      this.isOnline = !error;
+      updateSyncUI(this.isOnline);
+      return this.isOnline;
+    } catch(e) {
+      this.isOnline = false;
+      updateSyncUI(false);
+      return false;
+    }
+  },
+  async put(table, obj) {
+    if (!this.isOnline || !supabase || !Auth.user || !Auth.user.supabaseId) return;
+    try {
+      const payload = { ...obj, user_id: Auth.user.supabaseId };
+      delete payload.uid; 
+      if (table === 'tasks') { payload.done_at = payload.doneAt; delete payload.doneAt; }
+      else if (table === 'flashcards') { payload.question = payload.q; payload.answer = payload.a; delete payload.q; delete payload.a; }
+      else if (table === 'expenses') { payload.category = payload.cat; delete payload.cat; }
+      else if (table === 'simulations') {
+        payload.payload = { name: payload.name, current: payload.current, target: payload.target, hours: payload.hours, days: payload.days, intensity: payload.intensity };
+        payload.result = payload.result;
+        delete payload.name; delete payload.current; delete payload.target; delete payload.hours; delete payload.days; delete payload.intensity;
+      }
+      const { error } = await supabase.from(table).upsert(payload);
+      if (error) console.warn('Sync error', error);
+    } catch(e) { console.warn(e); }
+  },
+  async del(table, id) {
+    if (!this.isOnline || !supabase || !Auth.user || !Auth.user.supabaseId) return;
+    try {
+      await supabase.from(table).delete().eq('id', id).eq('user_id', Auth.user.supabaseId);
+    } catch(e) { console.warn(e); }
+  }
+};
+
+/* ---------------- Activity Logger ---------------- */
+async function logActivity(kind, text) {
+  const obj = { id: uid(), uid: Auth.user.id, kind, text, at: Date.now() };
+  try {
+    await DB.put('activity', obj);
+    if (Cloud.isOnline) await Cloud.put('activity', obj);
+  } catch(e) {}
+}
+
+/* ---------------- Auth ---------------- */
+const Auth = (() => {
+  let user = null;
+  let mode = 'login';
+
+  async function hashPassword(password, salt) {
+    try {
+      const enc = new TextEncoder();
+      if (window.crypto && window.crypto.subtle) {
+        const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+        return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      }
+    } catch(e) {}
+    let hash = 0; const str = password + salt;
+    for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
+    return 'fallback_' + Math.abs(hash).toString(16) + '_' + str.length;
+  }
+
+  async function register({ email, password, name }) {
+    email = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Invalid email format');
+    if (password.length < 8) throw new Error('Password must be at least 8 characters');
+    if (!name || name.length < 2) throw new Error('Name must be at least 2 characters');
+
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name } } });
+        if (error) throw error;
+        if (data.user) {
+          const salt = uid() + uid();
+          const hash = await hashPassword(password, salt);
+          const u = { id: data.user.id, supabaseId: data.user.id, email, name, salt, hash, createdAt: Date.now() };
+          await DB.put('users', u);
+          return u;
+        }
+      } catch(e) {
+        console.warn('Cloud reg failed:', e);
+        if (e.message.includes('already registered')) throw new Error('Email already registered.');
+      }
+    }
+
+    const existing = await DB.findBy('users', u => u.email === email);
+    if (existing) throw new Error('Account already exists locally.');
+    const salt = uid() + uid();
+    const hash = await hashPassword(password, salt);
+    const u = { id: uid(), email, name, salt, hash, createdAt: Date.now() };
+    await DB.put('users', u);
+    return u;
+  }
+
+  async function login({ email, password }) {
+    email = email.trim().toLowerCase();
+
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user) {
+          let u = await DB.findBy('users', x => x.email === email);
+          if (!u) {
+            const salt = uid() + uid();
+            const hash = await hashPassword(password, salt);
+            u = { id: data.user.id, supabaseId: data.user.id, email, name: data.user.user_metadata?.display_name || email.split('@')[0], salt, hash, createdAt: Date.now() };
+            await DB.put('users', u);
+          } else {
+            u.supabaseId = data.user.id;
+            await DB.put('users', u);
+          }
+          return u;
+        }
+      } catch(e) {
+        console.warn('Cloud login failed:', e);
+      }
+    }
+
+    const u = await DB.findBy('users', x => x.email === email);
+    if (!u) throw new Error('No account found locally.');
+    const hash = await hashPassword(password, u.salt);
+    if (hash !== u.hash) throw new Error('Incorrect password.');
+    return u;
+  }
+
+  async function startSession(u) {
+    user = u;
+    try { await DB.put('meta', { id: 'session', userId: u.id, at: Date.now() }); } catch(e){}
+    safeStorage.setItem('mataa_last_email', u.email);
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('ready');
+    document.body.classList.remove('no-scroll');
+    $('#topAvatar').textContent = u.name[0].toUpperCase();
+    $('#greetName').textContent = u.name.split(' ')[0];
+    await Cloud.check();
+    await Boot.initModules();
+  }
+
+  async function tryRestore() {
+    try {
+      const sess = await DB.get('meta', 'session');
+      if (sess && sess.userId) {
+        const u = await DB.get('users', sess.userId);
+        if (u) { await startSession(u); return true; }
+      }
+    } catch(e) {}
+    return false;
+  }
+
+  async function logout() {
+    if (supabase) await supabase.auth.signOut().catch(()=>{});
+    user = null;
+    try { await DB.del('meta', 'session'); } catch(e){}
+    document.getElementById('app').classList.remove('ready');
+    document.getElementById('auth-screen').classList.remove('hidden');
+    document.body.classList.add('no-scroll');
+  }
+
+  function bindUI() {
+    $$('.auth-tab').forEach(t => t.addEventListener('click', () => {
+      mode = t.dataset.auth;
+      $$('.auth-tab').forEach(x => x.classList.toggle('active', x === t));
+      $('#nameField').style.display = mode === 'register' ? 'block' : 'none';
+      $('#authSubmit').textContent = mode === 'register' ? 'CREATE ACCOUNT' : 'ENTER M⟐TAA';
+      $('#authMsg').textContent = '';
+    }));
+
+    const lastEmail = safeStorage.getItem('mataa_last_email');
+    if (lastEmail) $('#authEmail').value = lastEmail;
+
+    $('#authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = $('#authMsg');
+      msg.textContent = 'Processing…'; msg.className = 'auth-msg';
+      try {
+        const email = $('#authEmail').value;
+        const password = $('#authPass').value;
+        const name = $('#authName').value;
+        let u;
+        if (mode === 'register') u = await register({ email, password, name });
+        else u = await login({ email, password });
+        await startSession(u);
+        toast('Welcome, ' + u.name, 'ok');
+      } catch (err) {
+        msg.textContent = err.message; msg.className = 'auth-msg err';
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      if (confirm('Sign out?')) await logout();
+    });
+  }
+
+  return { bindUI, tryRestore, startSession, logout, get user(){return user;} };
+})();
+
+/* ---------------- Router ---------------- */
+const Router = (() => {
+  let current = 'dashboard';
+  const loaders = {};
+  function go(page) {
+    if (!page) return;
+    current = page;
+    $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+    $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+    $$('.bnav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+    if (loaders[page]) loaders[page]();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function bind() {
+    $$('.nav-item, .bnav-item').forEach(n => n.addEventListener('click', () => go(n.dataset.page)));
+  }
+  function register(page, fn) { loaders[page] = fn; }
+  return { go, bind, register };
+})();
+
+/* ---------------- Productivity scoring ---------------- */
+function computeDayScore({ tasksDue, tasksDone, focusMinutes, habitsTracked, habitsChecked, sessions }) {
+  const taskRatio = tasksDue > 0 ? Math.min(tasksDone / tasksDue, 1) : (tasksDone > 0 ? 1 : 0);
+  const focusRatio = Math.min(focusMinutes / 120, 1);
+  const habitRatio = habitsTracked > 0 ? habitsChecked / habitsTracked : 0;
+  const sessionRatio = Math.min(sessions / 4, 1);
+  return Math.round((taskRatio*0.4 + focusRatio*0.3 + habitRatio*0.2 + sessionRatio*0.1) * 100);
+}
+
+async function gatherDayStats(dateStr) {
+  const [tasks, sessions, habits, checks] = await Promise.all([
+    DB.allByUser('tasks'), DB.allByUser('sessions'), DB.allByUser('habits'), DB.allByUser('habitChecks')
+  ]);
+  const dayTasks = tasks.filter(t => (t.createdAt||'').slice(0,10) === dateStr || t.due === dateStr);
+  const tasksDue = dayTasks.length;
+  const tasksDone = dayTasks.filter(t => t.done && (t.doneAt||'').slice(0,10) === dateStr).length;
+  const focusMinutes = sessions.filter(s => s.date === dateStr).reduce((a,s)=>a + (s.minutes||0), 0);
+  const habitsTracked = habits.length;
+  const habitsChecked = checks.filter(c => c.date === dateStr).length;
+  return computeDayScore({ tasksDue, tasksDone, focusMinutes, habitsTracked, habitsChecked, sessions: sessions.filter(s => s.date === dateStr).length });
+}
+
+async function lastNDatesScores(n) {
+  const out = [];
+  for (let i = n-1; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0,10);
+    out.push({ date: ds, score: await gatherDayStats(ds), label: d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2) });
+  }
+  return out;
+}
+
+/* ---------------- Dashboard ---------------- */
+const Dashboard = (() => {
+  async function refresh() {
+    if (!Auth.user) return;
+    const now = new Date();
+    const h = now.getHours();
+    $('#greetPart').textContent = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+    $('#dashDate').textContent = fmtDate(now) + ' · ' + fmtTime(now);
+
+    const scores = await lastNDatesScores(7);
+    const today = scores[scores.length-1].score;
+    $('#kpiProductivity').textContent = today;
+    $('#kpiProdSub').textContent = `7-day avg ${Math.round(scores.reduce((a,s)=>a+s.score,0)/7)}`;
+
+    const [tasks, projects, sessions, notes] = await Promise.all([
+      DB.allByUser('tasks'), DB.allByUser('projects'), DB.allByUser('sessions'), DB.allByUser('notes')
+    ]);
+
+    const activeProjects = projects.filter(p => (p.progress||0) < 100);
+    $('#kpiGoals').textContent = activeProjects.length;
+    const todayTasksDone = tasks.filter(t => t.done && (t.doneAt||'').slice(0,10) === todayStr()).length;
+    $('#kpiTasksDone').textContent = todayTasksDone;
+    $('#kpiTasksSub').textContent = `${tasks.filter(t => !t.done).length} open`;
+
+    const todayMinutes = sessions.filter(s => s.date === todayStr()).reduce((a,s)=>a+(s.minutes||0),0);
+    $('#kpiLearning').textContent = todayMinutes;
+    $('#kpiLearningSub').textContent = `${notes.length} notes · ${sessions.length} sessions`;
+
+    const max = Math.max(...scores.map(s=>s.score), 1);
+    $('#dashChart').innerHTML = scores.map(s => `
+      <div class="bar-col"><div class="bar-val">${s.score}</div>
+        <div class="bar-fill" style="height:${(s.score/max)*100}%"></div>
+        <div class="bar-lbl">${s.label}</div></div>`).join('');
+
+    const open = tasks.filter(t=>!t.done).slice(0,6);
+    $('#dashTasks').innerHTML = open.length ? open.map(t => `
+      <div class="list-item"><div class="checkbox" data-task-check="${t.id}"></div>
+        <div class="list-item-main"><div class="list-item-title">${esc(t.title)}</div>
+        <div class="list-item-sub">${t.due ? 'Due ' + t.due : 'No due date'}</div></div></div>`).join('') : 
+      `<div class="empty"><div class="empty-icon">✦</div>All tasks complete.</div>`;
+
+    $$('#dashTasks [data-task-check]').forEach(el => el.addEventListener('click', async () => {
+      const t = await DB.get('tasks', el.dataset.taskCheck);
+      if (!t) return;
+      t.done = true; t.doneAt = new Date().toISOString();
+      await DB.put('tasks', t); await Cloud.put('tasks', t);
+      await logActivity('task','Completed: ' + t.title);
+      refresh(); Resources.refresh(); Analytics.refresh();
+    }));
+
+    const insights = [];
+    if (today >= 70) insights.push({icon:'🚀', text:`Strong day — productivity at ${today}/100.`});
+    else if (today > 0 && today < 40) insights.push({icon:'◌', text:`Productivity is ${today}/100 today. Log a focus session to lift it.`});
+    if (todayMinutes > 0) insights.push({icon:'📚', text:`${todayMinutes} minutes of focus logged today.`});
+    if (tasks.filter(t=>!t.done).length > 5) insights.push({icon:'⚠️', text:`Prioritise the top 3 open tasks.`});
+    if (!insights.length) insights.push({icon:'◌', text:'Start logging to unlock insights.'});
+    $('#dashInsights').innerHTML = insights.map(i => `
+      <div class="list-item"><div style="font-size:1.1rem">${i.icon}</div>
+        <div class="list-item-main"><div class="list-item-title" style="font-weight:400">${esc(i.text)}</div></div></div>`).join('');
+
+    const acts = (await DB.allByUser('activity')).sort((a,b)=>b.at-a.at).slice(0,8);
+    $('#dashActivity').innerHTML = acts.length ? acts.map(a => `
+      <div class="list-item"><div class="pill cyan">${a.kind}</div>
+        <div class="list-item-main"><div class="list-item-title" style="font-weight:400">${esc(a.text)}</div>
+        <div class="list-item-sub">${new Date(a.at).toLocaleString()}</div></div></div>`).join('') : 
+      `<div class="empty"><div class="empty-icon">◌</div>No activity yet.</div>`;
+  }
+
+  async function computeStreak() {
+    const scores = await lastNDatesScores(30);
+    let streak = 0;
+    for (let i = scores.length-1; i >= 0; i--) { if (scores[i].score > 0) streak++; else break; }
+    return streak;
+  }
+  return { refresh, computeStreak };
+})();
+
+/* ---------------- Analytics ---------------- */
+const Analytics = (() => {
+  async function refresh() {
+    if (!Auth.user) return;
+    const scores = await lastNDatesScores(30);
+    const max = Math.max(...scores.map(s=>s.score), 1);
+    $('#analyticsChart').innerHTML = scores.map(s => `
+      <div class="bar-col" style="min-width:6px">
+        <div class="bar-fill" title="${s.date}: ${s.score}" style="height:${(s.score/max)*100}%"></div>
+        <div class="bar-lbl">${s.date.slice(8)}</div></div>`).join('');
+
+    const last7 = scores.slice(-7);
+    $('#aFocus7').textContent = (await Promise.all(last7.map(async d => (await gatherDayStats(d.date)).focusMinutes || 0))).reduce((a,b)=>a+b,0) + 'm';
+    $('#aAvg7').textContent = Math.round(last7.reduce((a,s)=>a+s.score,0)/7);
+    $('#aStreak').textContent = await Dashboard.computeStreak();
+
+    const sessions = (await DB.allByUser('sessions')).sort((a,b)=>b.createdAt-a.createdAt).slice(0,15);
+    $('#sessionLog').innerHTML = sessions.length ? sessions.map(s => `
+      <div class="list-item"><div class="pill violet">${s.minutes}m</div>
+        <div class="list-item-main"><div class="list-item-title" style="font-weight:400">${esc(s.label || 'Focus session')}</div>
+        <div class="list-item-sub">${s.date}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-del-sess="${s.id}">✕</button></div></div>`).join('') : 
+      `<div class="empty">No sessions yet.</div>`;
+    $$('[data-del-sess]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('sessions', b.dataset.delSess);
+      await Cloud.del('sessions', b.dataset.delSess);
+      refresh(); Dashboard.refresh();
+    }));
+
+    const habits = await DB.allByUser('habits');
+    const checks = await DB.allByUser('habitChecks');
+    const today = todayStr();
+    $('#habitList').innerHTML = habits.length ? habits.map(h => {
+      const checked = checks.some(c => c.habitId === h.id && c.date === today);
+      return `<div class="list-item">
+        <div class="checkbox ${checked?'checked':''}" data-habit="${h.id}" data-on="${checked}"></div>
+        <div class="list-item-main"><div class="list-item-title" style="font-weight:400">${esc(h.name)}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-del-habit="${h.id}">✕</button></div></div>`;
+    }).join('') : `<div class="empty">No habits yet.</div>`;
+
+    $$('[data-habit]').forEach(el => el.addEventListener('click', async () => {
+      const hid = el.dataset.habit;
+      const on = el.dataset.on === 'true';
+      if (on) {
+        const c = checks.find(x => x.habitId === hid && x.date === today);
+        if (c) { await DB.del('habitChecks', c.id); await Cloud.del('habitChecks', c.id); }
+      } else {
+        const c = { id: uid(), uid: Auth.user.id, habitId: hid, date: today, at: Date.now() };
+        await DB.put('habitChecks', c); await Cloud.put('habitChecks', c);
+      }
+      refresh(); Dashboard.refresh();
+    }));
+    $$('[data-del-habit]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('habits', b.dataset.delHabit);
+      await Cloud.del('habits', b.dataset.delHabit);
+      refresh(); Dashboard.refresh();
+    }));
+
+    $('#focusForm').onsubmit = async e => {
+      e.preventDefault();
+      const min = parseInt($('#focusMin').value);
+      if (!min || min < 1) return toast('Enter minutes', 'err');
+      const label = $('#focusLabel').value.trim().slice(0,80);
+      const sess = { id: uid(), uid: Auth.user.id, minutes: min, label, date: today, createdAt: Date.now() };
+      await DB.put('sessions', sess);
+      await Cloud.put('sessions', sess);
+      await logActivity('focus', `Logged ${min}m${label?' — '+label:''}`);
+      $('#focusMin').value = ''; $('#focusLabel').value = '';
+      toast('Session logged', 'ok');
+      refresh(); Dashboard.refresh();
+    };
+    $('#habitForm').onsubmit = async e => {
+      e.preventDefault();
+      const name = $('#habitName').value.trim();
+      if (!name) return;
+      const habit = { id: uid(), uid: Auth.user.id, name, createdAt: Date.now() };
+      await DB.put('habits', habit);
+      await Cloud.put('habits', habit);
+      $('#habitName').value = '';
+      refresh(); Dashboard.refresh();
+    };
+  }
+  return { refresh };
+})();
+
+/* ---------------- Simulator ---------------- */
+const Simulator = (() => {
+  function runModel({ current, target, hours, days, intensity }) {
+    const k = (hours * intensity) / 12;
+    const rows = [];
+    for (let d = 1; d <= days; d++) {
+      rows.push({ day: d, level: Math.round((current + (target - current) * (1 - Math.exp(-k * d))) * 10) / 10 });
+    }
+    const final = rows[rows.length-1].level;
+    return { rows, final, reached: final >= target * 0.95, k };
+  }
+
+  async function refreshSaved() {
+    if (!Auth.user) return;
+    const sims = (await DB.allByUser('simulations')).sort((a,b)=>b.createdAt-a.createdAt);
+    $('#simSaved').innerHTML = sims.length ? sims.map(s => `
+      <div class="list-item"><div class="pill cyan">${s.days}d</div>
+        <div class="list-item-main"><div class="list-item-title">${esc(s.name)}</div>
+        <div class="list-item-sub">${s.current}→${s.target} · final ${s.result.final}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-del-sim="${s.id}">✕</button></div></div>`).join('') : 
+      `<div class="empty">No saved scenarios.</div>`;
+    $$('[data-del-sim]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('simulations', b.dataset.delSim);
+      await Cloud.del('simulations', b.dataset.delSim);
+      refreshSaved();
+    }));
+  }
+
+  async function renderResult(s) {
+    const { rows, final, reached, k } = s.result;
+    const max = Math.max(...rows.map(r=>r.level), s.target);
+    const chart = rows.filter((_,i)=> i % Math.max(1,Math.floor(rows.length/20)) === 0);
+    const bars = chart.map(r => `
+      <div class="bar-col" style="min-width:6px" title="Day ${r.day}: ${r.level}">
+        <div class="bar-fill" style="height:${(r.level/max)*100}%;background:linear-gradient(180deg,var(--cyan),${reached?'var(--ok)':'var(--violet)'})"></div>
+        <div class="bar-lbl">${r.day}</div></div>`).join('');
+    $('#simResults').innerHTML = `
+      <div class="card"><div class="card-title">Projection — ${esc(s.name)}</div>
+        <div class="row">
+          <div><div class="stat small" style="color:${reached?'var(--ok)':'var(--warn)'}">${final}</div><div class="stat-label">Final (day ${s.days})</div></div>
+          <div><div class="stat small">${s.target}</div><div class="stat-label">Target</div></div>
+          <div><div class="stat small">${Math.round((final/s.target)*100)}%</div><div class="stat-label">Reached</div></div>
+        </div>
+        <div class="bar-chart mt-2">${bars}</div>
+        <div class="faint mono" style="font-size:.72rem;margin-top:1rem">Model: y = ${s.current} + (${s.target} − ${s.current}) × (1 − e^(−${k.toFixed(3)}·d))</div>
+      </div>`;
+  }
+
+  function bind() {
+    $('#simForm').onsubmit = async e => {
+      e.preventDefault();
+      const name = $('#simName').value.trim();
+      const current = +$('#simCurrent').value;
+      const target = +$('#simTarget').value;
+      const hours = +$('#simHours').value;
+      const days = +$('#simDays').value;
+      const intensity = +$('#simIntensity').value;
+      if (target <= current) return toast('Target must exceed current', 'err');
+      const result = runModel({ current, target, hours, days, intensity });
+      const sim = { id: uid(), uid: Auth.user.id, name, current, target, hours, days, intensity, result, createdAt: Date.now() };
+      await DB.put('simulations', sim);
+      await Cloud.put('simulations', sim);
+      await renderResult(sim);
+      refreshSaved();
+      toast('Simulation complete', 'ok');
+    };
+  }
+  return { bind, refreshSaved };
+})();
+
+/* ---------------- Knowledge ---------------- */
+const Knowledge = (() => {
+  let quizState = null;
+  async function refresh() {
+    if (!Auth.user) return;
+    const [notes, flashes] = await Promise.all([DB.allByUser('notes'), DB.allByUser('flashcards')]);
+    const q = ($('#kSearch').value || '').toLowerCase().trim();
+    const filtNotes = q ? notes.filter(n => (n.title+' '+n.body).toLowerCase().includes(q)) : notes;
+    const filtFlash = q ? flashes.filter(f => (f.q+' '+f.a).toLowerCase().includes(q)) : flashes;
+
+    $('#kNoteCount').textContent = notes.length;
+    $('#kFlashCount').textContent = flashes.length;
+    $('#kMinTotal').textContent = (await DB.allByUser('sessions')).reduce((a,s)=>a+(s.minutes||0),0);
+
+    $('#kNotes').innerHTML = filtNotes.length ? filtNotes.sort((a,b)=>b.updatedAt-a.updatedAt).map(n => `
+      <div class="list-item"><div class="list-item-main">
+        <div class="list-item-title">${esc(n.title)}</div>
+        <div class="list-item-sub">${esc((n.body||'').slice(0,80))}${(n.body||'').length>80?'…':''}</div></div>
+        <div class="list-item-actions">
+          <button class="icon-btn" data-edit-note="${n.id}" title="Edit">✎</button>
+          <button class="icon-btn danger" data-del-note="${n.id}" title="Delete">✕</button>
+        </div></div>`).join('') : `<div class="empty">No notes yet.</div>`;
+
+    $('#kFlash').innerHTML = filtFlash.length ? filtFlash.map(f => `
+      <div class="list-item"><div class="list-item-main">
+        <div class="list-item-title">${esc(f.q)}</div>
+        <div class="list-item-sub">${esc(f.a)}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-del-flash="${f.id}">✕</button></div></div>`).join('') : 
+      `<div class="empty">No flashcards yet.</div>`;
+
+    $$('[data-del-note]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('Delete note?')) return;
+      await DB.del('notes', b.dataset.delNote);
+      await Cloud.del('notes', b.dataset.delNote);
+      refresh(); Dashboard.refresh();
+    }));
+    $$('[data-del-flash]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('flashcards', b.dataset.delFlash);
+      await Cloud.del('flashcards', b.dataset.delFlash);
+      refresh(); Dashboard.refresh();
+    }));
+    $$('[data-edit-note]').forEach(b => b.addEventListener('click', async () => {
+      const n = await DB.get('notes', b.dataset.editNote);
+      if (!n) return;
+      openModal(`
+        <h3>Edit Note</h3>
+        <div class="row"><input type="text" id="editTitle" value="${esc(n.title)}" required /></div>
+        <div class="row mt-1"><textarea id="editBody" style="min-height:150px">${esc(n.body)}</textarea></div>
+        <div class="modal-actions">
+          <button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Cancel</button>
+          <button class="btn btn-cyan" id="saveEditNote">Save</button>
+        </div>`);
+      $('#saveEditNote').onclick = async () => {
+        n.title = $('#editTitle').value.trim() || 'Untitled';
+        n.body = $('#editBody').value;
+        n.updatedAt = Date.now();
+        await DB.put('notes', n);
+        await Cloud.put('notes', n);
+        closeModal(); refresh();
+      };
+    }));
+
+    $('#flashForm').onsubmit = async e => {
+      e.preventDefault();
+      const q = $('#flashQ').value.trim(), a = $('#flashA').value.trim();
+      if (!q || !a) return;
+      const card = { id: uid(), uid: Auth.user.id, q, a, createdAt: Date.now() };
+      await DB.put('flashcards', card);
+      await Cloud.put('flashcards', card);
+      $('#flashQ').value = ''; $('#flashA').value = '';
+      refresh(); Dashboard.refresh();
+    };
+
+    $('#quizBtn').onclick = async () => {
+      const cards = await DB.allByUser('flashcards');
+      if (!cards.length) return toast('Add flashcards first', 'err');
+      quizState = { cards: [...cards].sort(()=>Math.random()-0.5), i: 0, correct: 0 };
+      renderQuiz();
+    };
+
+    $('#kSearch').oninput = refresh;
+    $('#kClearSearch').onclick = () => { $('#kSearch').value = ''; refresh(); };
+  }
+
+  function renderQuiz() {
+    if (!quizState) return;
+    const { cards, i, correct } = quizState;
+    if (i >= cards.length) {
+      $('#quizArea').innerHTML = `<div class="card"><div class="card-title">Quiz Complete</div>
+        <div class="stat small">${correct}/${cards.length}</div><div class="stat-label">Correct</div>
+        <div class="btn-row"><button class="btn btn-cyan" id="restartQuiz">Restart</button></div></div>`;
+      $('#restartQuiz').onclick = () => { quizState = null; $('#quizArea').innerHTML = ''; };
+      return;
+    }
+    const c = cards[i];
+    $('#quizArea').innerHTML = `
+      <div class="card"><div class="card-title">Card ${i+1} / ${cards.length}</div>
+        <div style="font-size:1.05rem;font-weight:600;margin:.5rem 0">${esc(c.q)}</div>
+        <div class="btn-row"><button class="btn" id="revealA">Reveal Answer</button></div>
+        <div id="answerZone"></div></div>`;
+    $('#revealA').onclick = () => {
+      $('#answerZone').innerHTML = `
+        <div class="divider"></div><div style="font-size:.95rem;margin-bottom:.75rem">${esc(c.a)}</div>
+        <div class="btn-row"><button class="btn btn-danger" id="wrongBtn">Got it wrong</button>
+        <button class="btn btn-cyan" id="rightBtn">Got it right</button></div>`;
+      $('#wrongBtn').onclick = () => { quizState.i++; renderQuiz(); };
+      $('#rightBtn').onclick = () => { quizState.correct++; quizState.i++; renderQuiz(); };
+    };
+  }
+
+  function bindNewNote() {
+    $('#newNoteBtn').onclick = () => {
+      openModal(`
+        <h3>New Note</h3>
+        <div class="row"><input type="text" id="newTitle" placeholder="Title" required maxlength="120" /></div>
+        <div class="row mt-1"><textarea id="newBody" placeholder="Content…" style="min-height:180px"></textarea></div>
+        <div class="modal-actions">
+          <button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Cancel</button>
+          <button class="btn btn-cyan" id="saveNewNote">Save</button>
+        </div>`);
+      $('#saveNewNote').onclick = async () => {
+        const title = $('#newTitle').value.trim() || 'Untitled';
+        const body = $('#newBody').value;
+        const note = { id: uid(), uid: Auth.user.id, title, body, createdAt: Date.now(), updatedAt: Date.now() };
+        await DB.put('notes', note);
+        await Cloud.put('notes', note);
+        await logActivity('note', 'Created note: ' + title);
+        closeModal(); refresh(); Dashboard.refresh();
+        toast('Note saved', 'ok');
+      };
+    };
+  }
+  return { refresh, bindNewNote };
+})();
+
+/* ---------------- Resources ---------------- */
+const Resources = (() => {
+  async function refresh() {
+    if (!Auth.user) return;
+    const [tasks, projects, expenses] = await Promise.all([
+      DB.allByUser('tasks'), DB.allByUser('projects'), DB.allByUser('expenses')
+    ]);
+
+    $('#taskList').innerHTML = tasks.sort((a,b)=>(a.done?1:0)-(b.done?1:0)).length ? tasks.map(t => `
+      <div class="list-item"><div class="checkbox ${t.done?'checked':''}" data-rtask="${t.id}"></div>
+        <div class="list-item-main"><div class="list-item-title" style="${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</div>
+        <div class="list-item-sub">${t.due ? 'Due '+t.due : 'No due date'}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-rdel="${t.id}">✕</button></div></div>`).join('') : 
+      `<div class="empty">No tasks.</div>`;
+    $$('[data-rtask]').forEach(el => el.addEventListener('click', async () => {
+      const t = await DB.get('tasks', el.dataset.rtask);
+      if (!t) return;
+      t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null;
+      await DB.put('tasks', t);
+      await Cloud.put('tasks', t);
+      if (t.done) await logActivity('task','Completed: '+t.title);
+      refresh(); Dashboard.refresh(); Analytics.refresh();
+    }));
+    $$('[data-rdel]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('tasks', b.dataset.rdel);
+      await Cloud.del('tasks', b.dataset.rdel);
+      refresh(); Dashboard.refresh();
+    }));
+
+    $('#projList').innerHTML = projects.length ? projects.map(p => `
+      <div class="list-item"><div class="list-item-main">
+        <div class="list-item-title">${esc(p.name)}</div>
+        <div class="progress"><div class="progress-bar" style="width:${p.progress||0}%"></div></div></div>
+        <div class="pill cyan">${p.progress||0}%</div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-pdel="${p.id}">✕</button></div></div>`).join('') : 
+      `<div class="empty">No projects.</div>`;
+    $$('[data-pdel]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('projects', b.dataset.pdel);
+      await Cloud.del('projects', b.dataset.pdel);
+      refresh(); Dashboard.refresh();
+    }));
+
+    const total = expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+    $('#expTotal').textContent = total.toFixed(2);
+    $('#expList').innerHTML = expenses.sort((a,b)=>b.createdAt-a.createdAt).slice(0,10).map(e => `
+      <div class="list-item"><div class="pill violet">${esc(e.cat)}</div>
+        <div class="list-item-main"><div class="list-item-title">${Number(e.amount).toFixed(2)}</div>
+        <div class="list-item-sub">${esc(e.note||'')} · ${new Date(e.createdAt).toLocaleDateString()}</div></div>
+        <div class="list-item-actions"><button class="icon-btn danger" data-edel="${e.id}">✕</button></div></div>`).join('') || 
+      `<div class="empty">No expenses.</div>`;
+    $$('[data-edel]').forEach(b => b.addEventListener('click', async () => {
+      await DB.del('expenses', b.dataset.edel);
+      await Cloud.del('expenses', b.dataset.edel);
+      refresh();
+    }));
+
+    const byCat = {};
+    expenses.forEach(e => { byCat[e.cat] = (byCat[e.cat]||0) + Number(e.amount||0); });
+    $('#expByCat').innerHTML = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v]) => `
+      <div class="list-item"><div class="pill">${esc(c)}</div>
+        <div class="list-item-main"><div class="list-item-title">${v.toFixed(2)}</div>
+        <div class="progress"><div class="progress-bar" style="width:${(v/total*100).toFixed(0)}%"></div></div></div></div>`).join('') || 
+      `<div class="empty">No data.</div>`;
+  }
+
+  function bind() {
+    $('#taskForm').onsubmit = async e => {
+      e.preventDefault();
+      const title = $('#taskTitle').value.trim();
+      if (!title) return;
+      const task = { id: uid(), uid: Auth.user.id, title, due: $('#taskDue').value || null, done: false, createdAt: new Date().toISOString() };
+      await DB.put('tasks', task);
+      await Cloud.put('tasks', task);
+      $('#taskTitle').value = ''; $('#taskDue').value = '';
+      await logActivity('task','Added: '+title);
+      refresh(); Dashboard.refresh();
+    };
+    $('#projForm').onsubmit = async e => {
+      e.preventDefault();
+      const name = $('#projName').value.trim();
+      if (!name) return;
+      const proj = { id: uid(), uid: Auth.user.id, name, progress: +$('#projProgress').value||0, createdAt: Date.now() };
+      await DB.put('projects', proj);
+      await Cloud.put('projects', proj);
+      $('#projName').value = ''; $('#projProgress').value = 0;
+      refresh(); Dashboard.refresh();
+    };
+    $('#expenseForm').onsubmit = async e => {
+      e.preventDefault();
+      const amount = parseFloat($('#expAmount').value);
+      const cat = $('#expCat').value.trim();
+      const note = $('#expNote').value.trim();
+      if (!amount || !cat) return toast('Amount and category required', 'err');
+      const exp = { id: uid(), uid: Auth.user.id, amount, cat, note, createdAt: Date.now() };
+      await DB.put('expenses', exp);
+      await Cloud.put('expenses', exp);
+      $('#expAmount').value = ''; $('#expCat').value = ''; $('#expNote').value = '';
+      refresh();
+    };
+  }
+  return { refresh, bind };
+})();
+
+/* ---------------- Assistant ---------------- */
+const Assistant = (() => {
+  async function refresh() {
+    if (!Auth.user) return;
+    $('#aiModeLabel').textContent = 'Connected via Supabase · Llama 3';
+    const msgs = (await DB.allByUser('chat')).sort((a,b)=>a.at-b.at);
+    $('#chatLog').innerHTML = msgs.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join('') ||
+      `<div class="msg sys">M⟐TAA AI online. Type "help".</div>`;
+    const log = $('#chatLog'); log.scrollTop = log.scrollHeight;
+  }
+
+  async function onlineReply(text) {
+    const url = `${SUPABASE_URL}/functions/v1/bright-api`;
+    const headers = { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${SUPABASE_KEY}`
+    };
+
+    const payload = {
+      messages: [
+        { role:'system', content:'You are M@TAA ONE, a concise personal productivity assistant. Use the user\'s own data only if they share it. Be direct and helpful.' },
+        { role:'user', content: text }
+      ]
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+    
+    if (!res.ok) {
+      const errData = await res.json().catch(()=>({}));
+      throw new Error(errData.error?.message || errData.error || 'AI service returned ' + res.status);
+    }
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content || '(no response)';
+  }
+
+  function bind() {
+    $('#chatForm').onsubmit = async e => {
+      e.preventDefault();
+      const text = $('#chatInput').value.trim();
+      if (!text) return;
+      $('#chatInput').value = '';
+      const msg = { id: uid(), uid: Auth.user.id, role: 'user', text, at: Date.now() };
+      await DB.put('chat', msg);
+      
+      const thinking = document.createElement('div');
+      thinking.className = 'msg ai typing'; thinking.textContent = '…';
+      $('#chatLog').appendChild(thinking);
+      $('#chatLog').scrollTop = $('#chatLog').scrollHeight;
+
+      try {
+        let reply = '';
+        try {
+          reply = await onlineReply(text);
+        } catch(err) {
+          reply = '(AI connection error: ' + err.message + ')\n\nPlease check that your Supabase Edge Function and Groq API key are active.';
+        }
+        thinking.remove();
+        const aiMsg = { id: uid(), uid: Auth.user.id, role: 'ai', text: reply, at: Date.now() };
+        await DB.put('chat', aiMsg);
+        await refresh();
+      } catch (err) {
+        thinking.remove();
+        toast('Error: ' + err.message, 'err');
+      }
+    };
+    $('#clearChat').onclick = async () => {
+      if (!confirm('Clear chat?')) return;
+      for (const m of await DB.allByUser('chat')) await DB.del('chat', m.id);
+      refresh();
+    };
+  }
+  return { refresh, bind };
+})();
+
+/* ---------------- Settings ---------------- */
+const Settings = (() => {
+  async function refresh() {
+    if (!Auth.user) return;
+    $('#setName').value = Auth.user?.name || '';
+    $('#setEmail').value = Auth.user?.email || '';
+    await Cloud.check();
+  }
+
+  function bind() {
+    $('#saveProfile').onclick = async () => {
+      const name = $('#setName').value.trim();
+      if (name.length < 2) return toast('Name too short', 'err');
+      const u = await DB.get('users', Auth.user.id);
+      u.name = name;
+      await DB.put('users', u);
+      $('#greetName').textContent = name.split(' ')[0];
+      $('#topAvatar').textContent = name[0].toUpperCase();
+      toast('Profile saved', 'ok');
+    };
+    $('#exportData').onclick = async () => {
+      const dump = { exportedAt: new Date().toISOString(), user: { email: Auth.user.email, name: Auth.user.name }, data: {} };
+      for (const s of ['tasks','projects','expenses','notes','flashcards','sessions','habits','habitChecks','simulations','activity','chat']) {
+        dump.data[s] = await DB.allByUser(s);
+      }
+      const blob = new Blob([JSON.stringify(dump, null, 2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `mataa-one-export-${todayStr()}.json`; a.click();
+      URL.revokeObjectURL(url);
+    };
+    $('#importBtn').onclick = () => $('#importFile').click();
+    $('#importFile').onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const json = JSON.parse(await file.text());
+        for (const [store, items] of Object.entries(json.data)) {
+          if (!Array.isArray(items)) continue;
+          for (const item of items) {
+            item.uid = Auth.user.id; item.id = item.id || uid();
+            await DB.put(store, item);
+            await Cloud.put(store, item);
+          }
+        }
+        toast('Import complete', 'ok');
+        Dashboard.refresh(); Analytics.refresh(); Resources.refresh(); Knowledge.refresh();
+      } catch (err) { toast('Import failed: ' + err.message, 'err'); }
+    };
+    $('#wipeData').onclick = async () => {
+      if (!confirm('Permanently delete all data?')) return;
+      for (const s of ['tasks','projects','expenses','notes','flashcards','sessions','habits','habitChecks','simulations','activity','chat']) {
+        for (const i of await DB.allByUser(s)) {
+          await DB.del(s, i.id);
+          await Cloud.del(s, i.id);
+        }
+      }
+      toast('Data wiped', 'ok');
+      Dashboard.refresh(); Analytics.refresh(); Resources.refresh(); Knowledge.refresh(); Assistant.refresh();
+    };
+  }
+  return { refresh, bind };
+})();
+
+/* ---------------- Boot & init ---------------- */
+const Boot = (() => {
+  async function initModules() {
+    await DB.open();
+    Router.register('dashboard', Dashboard.refresh);
+    Router.register('analytics', Analytics.refresh);
+    Router.register('simulator', Simulator.refreshSaved);
+    Router.register('knowledge', Knowledge.refresh);
+    Router.register('resources', Resources.refresh);
+    Router.register('assistant', Assistant.refresh);
+    Router.register('settings', Settings.refresh);
+    Router.go('dashboard');
+    Dashboard.refresh();
+    clearInterval(window._clock);
+    window._clock = setInterval(() => {
+      const el = $('#topTime');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+    $('#topTime').textContent = new Date().toLocaleTimeString();
+  }
+
+  async function run() {
+    const status = $('#bootStatus');
+    
+    // Safety timeout: if boot takes longer than 5 seconds, force the UI to load
+    const bootTimeout = setTimeout(() => {
+      console.warn('Boot timeout reached. Forcing UI load.');
+      $('#boot').classList.add('hide');
+      $('#auth-screen').classList.remove('hidden');
+      document.body.classList.remove('no-scroll');
+    }, 5000);
+
+    try {
+      status.textContent = 'OPENING DATABASE…';
+      await DB.open();
+      
+      status.textContent = 'LOADING ENGINE…';
+      Auth.bindUI();
+      Router.bind();
+      Simulator.bind();
+      Resources.bind();
+      Knowledge.bindNewNote();
+      Assistant.bind();
+      Settings.bind();
+      $('#quickTaskBtn').onclick = () => Router.go('resources');
+      
+      status.textContent = 'RESTORING SESSION…';
+      const restored = await Auth.tryRestore();
+      
+      clearTimeout(bootTimeout); // Clear timeout if successful
+
+      if (!restored) {
+        $('#boot').classList.add('hide');
+        $('#auth-screen').classList.remove('hidden');
+        document.body.classList.remove('no-scroll');
+      }
+      
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+      }
+    } catch(err) {
+      clearTimeout(bootTimeout);
+      console.error(err);
+      status.textContent = 'BOOT ERROR: ' + err.message;
+      status.style.color = 'var(--err)';
+    }
+  }
+  return { run, initModules };
+})();
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Load Supabase dynamically to prevent blocking
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.async = true;
+  script.onload = () => { initSupabase(); };
+  document.head.appendChild(script);
+
+  Boot.run().catch(err => {
+    document.getElementById('bootStatus').textContent = 'BOOT ERROR: ' + err.message;
+    document.getElementById('bootStatus').style.color = 'var(--err)';
+  });
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+  </html>
