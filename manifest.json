@@ -1,1 +1,21 @@
 
+{
+  "name": "M@TAA ONE",
+  "short_name": "M⟐TAA ONE",
+  "description": "Intelligent personal operating environment — Engineer Beyond Limits.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "categories": ["productivity", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%2305060a'/><text x='50%' y='58%' font-size='240' text-anchor='middle' fill='%2300e5ff' font-family='monospace'>⟐</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
