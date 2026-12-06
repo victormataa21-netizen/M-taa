@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#05060a" />
+<title>⫷ M⟐TAA ⫸ ONE</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="logo.png" />
+<meta property="og:image" content="https://victormataa21-netizen.github.io/M-taa/logo.png" />
+<meta property="og:url" content="https://victormataa21-netizen.github.io/M-taa/" />
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+:root{
+  --bg-0:#05060a; --bg-1:#0a0e18; --bg-2:#0f1626; --bg-3:#141c30;
+  --cyan:#00e5ff; --violet:#8b5cf6; --text:#e6f1ff; --text-dim:#8b98b8; --text-faint:#5a6785;
+  --ok:#22d3a7; --err:#f43f5e; --glass:rgba(15,22,38,0.62); --glass-b:rgba(0,229,255,0.18);
+  --radius:16px; --radius-sm:10px; --font-sans:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--bg-0);color:var(--text);line-height:1.5;height:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:0.95rem;color:var(--text);background:var(--bg-2);border:1px solid var(--bg-3);border-radius:var(--radius-sm);padding:0.65rem 0.85rem;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+.btn{padding:.55rem .95rem;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;background:var(--bg-3);color:var(--text);border:1px solid var(--glass-b);transition:.15s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-cyan{background:var(--cyan);color:var(--bg-0);border-color:var(--cyan)}
+.btn-danger{color:var(--err);border-color:rgba(244,63,94,.4)}
+
+/* Auth Screen */
+#auth-screen{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:var(--bg-0)}
+.auth-card{width:100%;max-width:400px;background:var(--glass);border:1px solid var(--glass-b);border-radius:var(--radius);padding:2rem}
+.auth-logo{font-family:var(--font-mono);font-size:1.4rem;text-align:center;color:var(--cyan);margin-bottom:1.5rem}
+.auth-field{margin-bottom:1rem}
+.auth-field label{display:block;font-size:.75rem;color:var(--text-dim);margin-bottom:.35rem}
+.btn-primary{width:100%;padding:.75rem;border-radius:var(--radius-sm);font-weight:600;background:linear-gradient(135deg,var(--cyan),var(--violet));color:var(--bg-0)}
+.auth-msg{font-size:.8rem;margin-top:.75rem;text-align:center;color:var(--err)}
+
+/* App Shell */
+#app{display:none;min-height:100vh}
+#app.ready{display:block}
+.topbar{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--bg-1);border-bottom:1px solid var(--glass-b)}
+.brand{font-family:var(--font-mono);color:var(--cyan);font-weight:bold}
+.main{padding:1.5rem;max-width:1200px;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+
+/* Cards & Grid */
+.card{background:var(--bg-1);border:1px solid var(--glass-b);border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem}
+.card-title{font-size:.8rem;color:var(--text-dim);margin-bottom:1rem;text-transform:uppercase}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:.75rem;border-bottom:1px solid var(--bg-3)}
+.empty{text-align:center;padding:2rem;color:var(--text-faint)}
+
+/* Chat */
+.chat-box{display:flex;flex-direction:column;height:500px}
+.chat-log{flex:1;overflow-y:auto;padding:1rem;background:var(--bg-0);border-radius:var(--radius-sm);margin-bottom:1rem}
+.msg{padding:.65rem .85rem;border-radius:12px;margin-bottom:.5rem;max-width:80%}
+.msg.user{background:var(--cyan);color:var(--bg-0);margin-left:auto}
+.msg.ai{background:var(--bg-3)}
+
+/* Loader */
+.loader{display:inline-block;width:20px;height:20px;border:2px solid var(--text-faint);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">⫷ M⟐TAA ⫸</div>
+    <div id="authTabs" style="display:flex;gap:10px;margin-bottom:15px">
+      <button class="btn" style="flex:1" onclick="Auth.setMode('login')">Login</button>
+      <button class="btn" style="flex:1" onclick="Auth.setMode('register')">Register</button>
+    </div>
+    <form id="authForm">
+      <div id="nameField" style="display:none" class="auth-field">
+        <label>Display Name</label>
+        <input type="text" id="authName" placeholder="Your name" />
+      </div>
+      <div class="auth-field">
+        <label>Email</label>
+        <input type="email" id="authEmail" placeholder="you@domain.com" required />
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="authPass" placeholder="Min 8 characters" required />
+      </div>
+      <button type="submit" class="btn-primary" id="authSubmit">ENTER</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand">⫷ M⟐TAA ⫸</div>
+    <div style="flex:1"></div>
+    <button class="btn" onclick="Auth.logout()">Logout</button>
+  </div>
+  
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <h2>Dashboard</h2>
+      <div class="grid-2" style="margin-top:1rem">
+        <div class="card">
+          <div class="card-title">Recent Tasks</div>
+          <div id="dashTasks"><div class="loader"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Chat</div>
+          <div id="dashChat"><div class="loader"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="page" id="page-resources">
+      <h2>Tasks</h2>
+      <div class="card" style="margin-top:1rem">
+        <form id="taskForm" style="display:flex;gap:10px;margin-bottom:1rem">
+          <input type="text" id="taskTitle" placeholder="New task..." required />
+          <button class="btn btn-cyan" type="submit">Add</button>
+        </form>
+        <div id="taskList"><div class="loader"></div></div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="page" id="page-assistant">
+      <h2>M⟐TAA AI</h2>
+      <div class="card chat-box" style="margin-top:1rem">
+        <div class="chat-log" id="chatLog"><div class="loader"></div></div>
+        <form id="chatForm" style="display:flex;gap:10px">
+          <input type="text" id="chatInput" placeholder="Ask something..." required />
+          <button class="btn btn-cyan" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation Bar (Desktop) -->
+<div id="desktopNav" style="display:none; position:fixed; left:0; top:0; bottom:0; width:200px; background:var(--bg-1); padding:1rem; border-right:1px solid var(--glass-b)">
+  <div class="brand" style="margin-bottom:2rem">⫷ M⟐TAA ⫸</div>
+  <button class="btn" style="width:100%;text-align:left;margin-bottom:10px" onclick="Router.go('dashboard')">Dashboard</button>
+  <button class="btn" style="width:100%;text-align:left;margin-bottom:10px" onclick="Router.go('resources')">Tasks</button>
+  <button class="btn" style="width:100%;text-align:left;margin-bottom:10px" onclick="Router.go('assistant')">AI Chat</button>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://onvsehcpqcjkejfkdbej.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9udnNlaGNwcWNqa2VqZmtkYmVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODA3MjYsImV4cCI6MjExMTk1NjcyNn0.M-Fys74Od9f3lHXiBKQE5N-DpBGRXrDhN43VtdiENuk';
+
+let supabase = null;
+let currentUser = null;
+let authMode = 'login';
+
+// --- Supabase Setup ---
+async function initSupabase() {
+  if (window.supabase) {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    return;
+  }
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = () => {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+}
+
+// --- Real-Time Database API (Direct Supabase) ---
+const DB = {
+  async getTasks() {
+    if (!supabase || !currentUser) return [];
+    const { data, error } = await supabase.from('tasks').select('*').order('created_at', { ascending: false });
+    if (error) { console.error(error); return []; }
+    return data || [];
+  },
+  async addTask(title) {
+    if (!supabase || !currentUser) throw new Error('Not logged in');
+    const { data, error } = await supabase.from('tasks').insert([{ title, done: false, user_id: currentUser.id }]).select();
+    if (error) throw error;
+    return data[0];
+  },
+  async deleteTask(id) {
+    if (!supabase || !currentUser) return;
+    await supabase.from('tasks').delete().eq('id', id);
+  },
+  async getChat() {
+    if (!supabase || !currentUser) return [];
+    const { data, error } = await supabase.from('chat').select('*').order('at', { ascending: true });
+    if (error) { console.error(error); return []; }
+    return data || [];
+  },
+  async addChat(role, text) {
+    if (!supabase || !currentUser) throw new Error('Not logged in');
+    const { data, error } = await supabase.from('chat').insert([{ role, text, at: Date.now(), user_id: currentUser.id }]).select();
+    if (error) throw error;
+    return data[0];
+  }
+};
+
+// --- Auth Logic ---
+const Auth = {
+  setMode(mode) {
+    authMode = mode;
+    document.getElementById('nameField').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('authSubmit').textContent = mode === 'register' ? 'REGISTER' : 'LOGIN';
+    document.getElementById('authMsg').textContent = '';
+  },
+  async login(email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = data.user;
+  },
+  async register(email, password, name) {
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name } } });
+    if (error) throw error;
+    currentUser = data.user;
+  },
+  async logout() {
+    await supabase.auth.signOut();
+    currentUser = null;
+    document.getElementById('app').classList.remove('ready');
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('desktopNav').style.display = 'none';
+  },
+  async checkSession() {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      currentUser = data.session.user;
+      return true;
+    }
+    return false;
+  }
+};
+
+// --- UI Router ---
+const Router = {
+  go(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${page}`).classList.add('active');
+    if (page === 'dashboard') Dashboard.load();
+    if (page === 'resources') Resources.load();
+    if (page === 'assistant') Assistant.load();
+  }
+};
+
+// --- Pages ---
+const Dashboard = {
+  async load() {
+    const tasks = await DB.getTasks();
+    document.getElementById('dashTasks').innerHTML = tasks.slice(0, 5).map(t => `<div class="list-item">${t.title}</div>`).join('') || '<div class="empty">No tasks</div>';
+    
+    const chat = await DB.getChat();
+    document.getElementById('dashChat').innerHTML = chat.slice(-3).map(c => `<div class="list-item">${c.text.substring(0, 30)}...</div>`).join('') || '<div class="empty">No chat</div>';
+  }
+};
+
+const Resources = {
+  async load() {
+    const tasks = await DB.getTasks();
+    document.getElementById('taskList').innerHTML = tasks.map(t => `
+      <div class="list-item">
+        <span>${t.title}</span>
+        <button class="btn btn-danger" onclick="Resources.del('${t.id}')">Delete</button>
+      </div>
+    `).join('') || '<div class="empty">No tasks found in Supabase.</div>';
+  },
+  async del(id) {
+    await DB.deleteTask(id);
+    this.load();
+  }
+};
+
+const Assistant = {
+  async load() {
+    const chat = await DB.getChat();
+    const log = document.getElementById('chatLog');
+    log.innerHTML = chat.map(c => `<div class="msg ${c.role}">${c.text}</div>`).join('') || '<div class="empty">Start a conversation.</div>';
+    log.scrollTop = log.scrollHeight;
+  },
+  async send(text) {
+    await DB.addChat('user', text);
+    this.load();
+    
+    // Call Supabase Edge Function
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/bright-api`, {
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_KEY}` },
+        body: JSON.stringify({ messages: [{ role: 'user', content: text }] })
+      });
+      const data = await res.json();
+      const reply = data.choices?.[0]?.message?.content || 'No response';
+      await DB.addChat('ai', reply);
+      this.load();
+    } catch(e) { console.error(e); }
+  }
+};
+
+// --- App Boot ---
+window.addEventListener('DOMContentLoaded', async () => {
+  await initSupabase();
+  
+  const hasSession = await Auth.checkSession();
+  if (hasSession) {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').classList.add('ready');
+    document.getElementById('desktopNav').style.display = 'block';
+    Router.go('dashboard');
+  }
+
+  // Bind Auth Form
+  document.getElementById('authForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPass').value;
+    const name = document.getElementById('authName').value;
+    const msg = document.getElementById('authMsg');
+    msg.textContent = 'Connecting to Supabase...';
+    
+    try {
+      if (authMode === 'register') await Auth.register(email, password, name);
+      else await Auth.login(email, password);
+      
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app').classList.add('ready');
+      document.getElementById('desktopNav').style.display = 'block';
+      Router.go('dashboard');
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  };
+
+  // Bind Task Form
+  document.getElementById('taskForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('taskTitle').value;
+    await DB.addTask(title);
+    document.getElementById('taskTitle').value = '';
+    Resources.load();
+  };
+
+  // Bind Chat Form
+  document.getElementById('chatForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const text = document.getElementById('chatInput').value;
+    document.getElementById('chatInput').value = '';
+    await Assistant.send(text);
+  };
+});
+</script>
+</body>
+  </html>
